@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorkFlow SheetPDF App</title>
+<meta name="claude:search" content="Browser-based tool that converts Excel and CSV spreadsheets into branded, print-ready PDF reports. Users edit tables, pick templates, set colors and logos, and preview the page live. Also called a spreadsheet to PDF converter or invoice maker.">
+<meta name="description" content="Convert Excel and CSV files to branded PDFs. 100% private, runs in your browser, free.">
+<meta name="theme-color" content="#0F172A">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js" defer></script>
+</head>
+<body data-theme="dark">
+
+<header class="topbar">
+  <div class="brand">
+    <img src="icon.svg" alt="" width="34" height="34">
+    <div>
+      <strong data-i18n="appName"></strong>
+      <small data-i18n="tagline"></small>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="saveStatus" class="save-status" aria-live="polite"></span>
+    <div class="lang-picker" id="langPicker">
+      <button class="btn ghost" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false" data-i18n-title="lang">
+        <span id="langFlag"></span> <span id="langCode"></span>
+      </button>
+      <ul class="lang-menu" id="langMenu" role="listbox" hidden></ul>
+    </div>
+    <button class="btn ghost icon" id="themeBtn" type="button" data-i18n-title="darkMode">☾</button>
+    <button class="btn ghost" id="helpBtn" type="button" data-i18n="help"></button>
+  </div>
+</header>
+
+<nav class="mobile-tabs" aria-label="Views">
+  <button type="button" data-tab="workspace" class="active" data-i18n="tabTable"></button>
+  <button type="button" data-tab="preview" data-i18n="tabPreview"></button>
+</nav>
+
+<main class="layout" id="layout" data-tab-active="workspace">
+
+  <!-- ÇALIŞMA ALANI: tablo -->
+  <section class="panel workspace" aria-label="Workspace">
+    <div class="toolbar-row">
+      <button class="btn ghost" id="undoBtn" type="button" data-i18n="undo"></button>
+      <button class="btn ghost" id="redoBtn" type="button" data-i18n="redo"></button>
+      <select id="templateSelect" aria-label="Template"></select>
+      <button class="btn" id="loadTemplateBtn" type="button" data-i18n="loadTemplate"></button>
+      <button class="btn ghost" id="sampleBtn" type="button" data-i18n="loadSample"></button>
+      <button class="btn ghost danger" id="clearBtn" type="button" data-i18n="clearAll"></button>
+    </div>
+
+    <div id="dropzone" class="dropzone" tabindex="0" role="button">
+      <strong data-i18n="dropTitle"></strong>
+      <span data-i18n="dropHint"></span>
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv,.txt,.json" hidden>
+    </div>
+
+    <div class="sheet-tabs" id="sheetTabs"></div>
+
+    <div class="toolbar-row">
+      <button class="btn emerald" id="addRowBtn" type="button" data-i18n="addRow"></button>
+      <button class="btn emerald" id="addColBtn" type="button" data-i18n="addCol"></button>
+      <button class="btn ghost" id="dupRowBtn" type="button" data-i18n="dupRow"></button>
+      <button class="btn ghost" id="delRowBtn" type="button" data-i18n="delRow"></button>
+      <button class="btn ghost" id="delColBtn" type="button" data-i18n="delCol"></button>
+    </div>
+
+    <div class="toolbar-row">
+      <label><span data-i18n="sortBy"></span>
+        <select id="sortCol"></select></label>
+      <button class="btn ghost" id="sortAscBtn" type="button" data-i18n="sortAsc"></button>
+      <button class="btn ghost" id="sortDescBtn" type="button" data-i18n="sortDesc"></button>
+      <input type="search" id="searchInput" data-i18n-placeholder="search" class="search">
+    </div>
+
+    <div class="toolbar-row">
+      <label class="check"><input type="checkbox" id="summaryToggle"> <span data-i18n="calcRow"></span></label>
+      <label class="check"><input type="checkbox" id="totalsToggle"> <span data-i18n="totalsBlock"></span></label>
+      <label><span data-i18n="currency"></span>
+        <select id="currencySel"></select></label>
+      <label><span data-i18n="align"></span>
+        <select id="alignSel">
+          <option value="left" data-i18n="alignLeft"></option>
+          <option value="center" data-i18n="alignCenter"></option>
+          <option value="right" data-i18n="alignRight"></option>
+        </select></label>
+    </div>
+
+    <div class="grid-wrap" id="gridWrap">
+      <table class="grid" id="grid"></table>
+    </div>
+
+    <div class="totals-box" id="totalsBox" hidden>
+      <div class="totals-inputs">
+        <label><span data-i18n="amountCol"></span>
+          <select id="totalsCol"></select></label>
+        <label><span data-i18n="taxPct"></span>
+          <input type="number" id="taxInput" min="0" max="100" step="0.1" value="0"></label>
+        <label><span data-i18n="discountPct"></span>
+          <input type="number" id="discInput" min="0" max="100" step="0.1" value="0"></label>
+      </div>
+      <div class="totals-lines" id="totalsLines"></div>
+    </div>
+
+    <div class="toolbar-row export-row">
+      <button class="btn emerald" id="exportXlsxBtn" type="button" data-i18n="exportXlsx"></button>
+      <button class="btn ghost" id="exportCsvBtn" type="button" data-i18n="exportCsv"></button>
+      <button class="btn ghost" id="exportJsonBtn" type="button" data-i18n="exportJson"></button>
+      <button class="btn ghost" id="importProjectBtn" type="button" data-i18n="importProject"></button>
+      <input type="file" id="projectInput" accept=".json,application/json" hidden>
+    </div>
+  </section>
+
+  <!-- CANLI ÖNİZLEME + AYARLAR -->
+  <section class="panel preview-col" aria-label="Preview and settings">
+    <div class="preview-head">
+      <h2 data-i18n="preview"></h2>
+      <div class="preview-actions">
+        <button class="btn" id="downloadPdfBtn" type="button" data-i18n="downloadPdf"></button>
+        <button class="btn ghost" id="printBtn" type="button" data-i18n="print"></button>
+      </div>
+    </div>
+
+    <div class="paper-stage">
+      <div id="paperPreview" class="paper-wrap"></div>
+    </div>
+
+    <details class="settings" open>
+      <summary data-i18n="pageSetup"></summary>
+      <div class="field-grid">
+        <label><span data-i18n="paper"></span>
+          <select id="paperSel">
+            <option value="a4">A4</option>
+            <option value="letter">US Letter</option>
+          </select></label>
+        <label><span data-i18n="orientation"></span>
+          <select id="orientSel">
+            <option value="portrait" data-i18n="portrait"></option>
+            <option value="landscape" data-i18n="landscape"></option>
+          </select></label>
+        <label><span data-i18n="margins"></span>
+          <select id="marginSel">
+            <option value="compact" data-i18n="marginCompact"></option>
+            <option value="normal" data-i18n="marginNormal"></option>
+            <option value="wide" data-i18n="marginWide"></option>
+          </select></label>
+        <label class="check"><input type="checkbox" id="autoFitChk" checked> <span data-i18n="autoFit"></span></label>
+      </div>
+    </details>
+
+    <details class="settings" open>
+      <summary data-i18n="branding"></summary>
+      <div class="field-grid">
+        <label><span data-i18n="pdfTheme"></span>
+          <select id="pdfThemeSel"></select></label>
+        <label><span data-i18n="gridStyle"></span>
+          <select id="gridStyleSel">
+            <option value="clean" data-i18n="gridClean"></option>
+            <option value="minimal" data-i18n="gridMinimal"></option>
+            <option value="bordered" data-i18n="gridBordered"></option>
+          </select></label>
+        <label><span data-i18n="fontFamily"></span>
+          <select id="fontSel">
+            <option value="helvetica" data-i18n="fontHelvetica"></option>
+            <option value="times" data-i18n="fontTimes"></option>
+            <option value="courier" data-i18n="fontCourier"></option>
+          </select></label>
+        <label><span data-i18n="fontSize"></span>
+          <span class="range-row"><input type="range" id="fontSizeRange" min="7" max="14" step="1" value="10"><output id="fontSizeVal">10 pt</output></span></label>
+        <label class="check"><input type="checkbox" id="stripedChk" checked> <span data-i18n="stripedRows"></span></label>
+        <div class="logo-field">
+          <span data-i18n="logo"></span>
+          <img id="logoPreview" alt="" hidden>
+          <div class="range-row">
+            <label class="btn ghost small"><span data-i18n="uploadLogo"></span>
+              <input type="file" id="logoInput" accept="image/*" hidden></label>
+            <button class="btn ghost small danger" id="logoRemoveBtn" type="button" data-i18n="removeLogo" hidden></button>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="settings" open>
+      <summary data-i18n="documentBlocks"></summary>
+      <div class="field-grid">
+        <label class="span-2"><span data-i18n="docTitle"></span>
+          <input type="text" id="docTitle"></label>
+        <label class="span-2"><span data-i18n="docSubtitle"></span>
+          <textarea id="docSubtitle" rows="2"></textarea></label>
+        <label class="span-2"><span data-i18n="footerNotes"></span>
+          <textarea id="footerNotes" rows="2"></textarea></label>
+        <label class="check"><input type="checkbox" id="dateStampChk" checked> <span data-i18n="dateStamp"></span></label>
+        <label class="check"><input type="checkbox" id="signatureChk"> <span data-i18n="signature"></span></label>
+        <label class="check"><input type="checkbox" id="pageNumbersChk" checked> <span data-i18n="pageNumbers"></span></label>
+      </div>
+    </details>
+  </section>
+</main>
+
+<div class="modal" id="helpModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <h2 id="helpTitle" data-i18n="helpTitle"></h2>
+    <p data-i18n="helpBody"></p>
+    <button class="btn" id="helpClose" type="button" data-i18n="close"></button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="i18n.js"></script>
+<script src="templates.js"></script>
+<script src="pdf-engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

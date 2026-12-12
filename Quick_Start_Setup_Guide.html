@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorkFlow SheetPDF App — Quick Start Guide</title>
+<style>
+  body { font: 15px/1.6 Georgia, "Times New Roman", serif; color: #0F172A; max-width: 780px; margin: 32px auto; padding: 0 20px; }
+  h1 { color: #0F172A; border-bottom: 3px solid #D4AF37; padding-bottom: 8px; }
+  h2 { color: #0F172A; margin-top: 28px; border-left: 5px solid #10B981; padding-left: 10px; }
+  code { background: #F1F5F9; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; }
+  .note { background: #FFF8DC; border: 1px solid #D4AF37; border-radius: 8px; padding: 10px 14px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  th, td { border: 1px solid #CBD5E1; padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #0F172A; color: #fff; }
+  footer { margin-top: 36px; font-size: 13px; color: #475569; border-top: 1px solid #CBD5E1; padding-top: 10px; }
+  @media print { body { margin: 0; } h2 { break-after: avoid; } table, .note { break-inside: avoid; } }
+</style>
+</head>
+<body>
+
+<h1>WorkFlow SheetPDF App — Quick Start &amp; User Guide</h1>
+<p>Thank you for buying WorkFlow SheetPDF App. It turns Excel and CSV files into clean, print-ready PDFs. Everything runs inside your web browser. Your files are never uploaded to any server.</p>
+
+<h2>1. What you need</h2>
+<ul>
+  <li>A modern browser: Chrome, Edge, Firefox, Safari, or Samsung Internet.</li>
+  <li>An internet connection the first time you open the app, so the spreadsheet and PDF libraries can download. After that it can work offline.</li>
+  <li>No installation, no account, and no monthly fee.</li>
+</ul>
+
+<h2>2. Installing the app</h2>
+<ol>
+  <li>Unzip the downloaded file. Keep all files in the same folder.</li>
+  <li>Open <code>index.html</code> in your browser. For the best experience, use the app from a hosted address (see Section 3) instead of double-clicking the file.</li>
+  <li><strong>Install it as an app (optional):</strong> in Chrome or Edge, click the install icon in the address bar. On iPhone or iPad, use Share → "Add to Home Screen". On Android, use the menu → "Install app".</li>
+</ol>
+
+<div class="note"><strong>Note for the Etsy file:</strong> the app works best when the folder is uploaded to a web host (for example, a free static host or your own website). Some browsers block the offline feature when a file is opened directly from your computer.</div>
+
+<h2>3. Hosting the app</h2>
+<p>To use it online, upload all the files, including <code>index.html</code>, <code>styles.css</code>, <code>i18n.js</code>, <code>templates.js</code>, <code>pdf-engine.js</code>, <code>app.js</code>, <code>manifest.json</code>, <code>service-worker.js</code>, <code>icon.svg</code>, and this guide, to any static web host, and open the address in your browser.</p>
+
+<h2>4. Quick start in five steps</h2>
+<ol>
+  <li><strong>Pick a language</strong> with the flag button at the top right. English is the default. Your choice is remembered.</li>
+  <li><strong>Add data:</strong> drag an Excel (<code>.xlsx</code>, <code>.xls</code>) or CSV file onto the box, or click the box to choose a file. Click <em>Sample data</em> to try the app first.</li>
+  <li><strong>Edit:</strong> click any cell and type. Use <em>+ Row</em>, <em>+ Column</em>, and the other buttons to change the table. Search and sort are available above the table.</li>
+  <li><strong>Brand it:</strong> in the right-hand panel, choose a paper size (A4 or US Letter), orientation, margins, a color theme, and an optional logo. Add a title, subtitle, footer notes, date stamp, or signature line.</li>
+  <li><strong>Export:</strong> click <em>Download PDF</em> to save the file, or <em>Print</em> to print it. You can also export an Excel, CSV, or backup (.json) file.</li>
+</ol>
+
+<h2>5. Ready-made templates</h2>
+<table>
+  <tr><th>Template</th><th>Use it for</th></tr>
+  <tr><td>Client Invoice &amp; Quote</td><td>Invoices and quotes with automatic subtotal, tax, discount, and grand total.</td></tr>
+  <tr><td>Product Price List &amp; Catalog</td><td>Product lists with SKU, category, price, and tax rate.</td></tr>
+  <tr><td>Inventory &amp; Stock Tracker</td><td>Stock levels, minimum stock, and stock value.</td></tr>
+  <tr><td>Monthly Budget &amp; Expense Report</td><td>Monthly expenses by date and category, with a total row.</td></tr>
+  <tr><td>Project Schedule / Task Matrix</td><td>Tasks, owners, dates, status, and progress.</td></tr>
+</table>
+<p>Select a template and click <em>Load template</em>. Then edit it like any other table.</p>
+
+<h2>6. Tips for perfect PDFs</h2>
+<ul>
+  <li><strong>Auto-fit columns:</strong> keep this on so wide tables shrink to fit the page instead of being cut off. Turn it off to let very wide tables continue onto extra pages.</li>
+  <li><strong>Landscape</strong> is best for tables with many columns.</li>
+  <li><strong>Summary row:</strong> turn it on, then choose SUM, AVERAGE, COUNT, MIN, or MAX for each column.</li>
+  <li>The <strong>live preview</strong> on the right shows the final page as you work.</li>
+</ul>
+
+<h2>7. Your privacy and your data</h2>
+<p>All processing happens on your device. The app saves your work in your browser's local storage so it is still there when you return. Use <em>Project backup (.json)</em> to save your whole project to a file, and <em>Import project backup</em> to restore it. Clearing your browser data will delete saved work, so keep a backup for important files.</p>
+
+<h2>8. Keyboard shortcuts</h2>
+<table>
+  <tr><th>Action</th><th>Shortcut</th></tr>
+  <tr><td>Undo</td><td>Ctrl + Z (Windows) / ⌘ + Z (Mac)</td></tr>
+  <tr><td>Redo</td><td>Ctrl + Y or Ctrl + Shift + Z / ⌘ + Shift + Z</td></tr>
+  <tr><td>Move down one cell</td><td>Enter or ↓</td></tr>
+  <tr><td>Close a dialog</td><td>Esc</td></tr>
+</table>
+
+<h2>9. Troubleshooting</h2>
+<table>
+  <tr><th>Problem</th><th>What to do</th></tr>
+  <tr><td>"The file library could not load"</td><td>Connect to the internet once and reload the page. After that the app keeps working offline.</td></tr>
+  <tr><td>Excel or PDF export does nothing</td><td>Allow downloads for the site in your browser settings and try again.</td></tr>
+  <tr><td>"Browser storage is full"</td><td>Use a smaller logo image, or export a backup and clear old data.</td></tr>
+  <tr><td>A column is cut off in the PDF</td><td>Turn on <em>Auto-fit columns</em> and try Landscape, or choose the Compact margin setting.</td></tr>
+  <tr><td>Special characters look wrong in the PDF</td><td>Choose a different font family in the branding settings, then check the preview again.</td></tr>
+</table>
+
+<footer>
+  WorkFlow SheetPDF App · Thank you for your purchase. For support, contact the seller through your Etsy order messages.
+</footer>
+</body>
+</html>
