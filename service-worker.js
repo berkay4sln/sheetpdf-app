@@ -1,5 +1,5 @@
 /* WorkFlow SheetPDF App — çevrimdışı önbellek */
-const CACHE = 'wfs-sheetpdf-v1';
+const CACHE = 'wfs-sheetpdf-v2';
 
 const LOCAL = [
   './index.html',
@@ -41,20 +41,30 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
+  const sameOrigin = new URL(req.url).origin === self.location.origin;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const cached = await cache.match(req, { ignoreSearch: true });
-    if (cached) return cached;
-    try {
-      const res = await fetch(req);
-      if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone()).catch(() => null);
-      return res;
-    } catch (err) {
-      if (req.mode === 'navigate') {
-        const fallback = await cache.match('./index.html');
-        if (fallback) return fallback;
+    if (sameOrigin) {
+      /* Kendi dosyalarımız: önce ağ (güncellemeler hemen gelsin), çevrimdışıysa önbellek */
+      try {
+        const res = await fetch(req);
+        if (res && res.ok) cache.put(req, res.clone()).catch(() => null);
+        return res;
+      } catch (err) {
+        const cached = await cache.match(req, { ignoreSearch: true });
+        if (cached) return cached;
+        if (req.mode === 'navigate') {
+          const fallback = await cache.match('./index.html');
+          if (fallback) return fallback;
+        }
+        throw err;
       }
-      throw err;
     }
+    /* CDN kütüphaneleri: sürüm adres içinde sabit olduğu için önbellekten */
+    const cached = await cache.match(req);
+    if (cached) return cached;
+    const res = await fetch(req);
+    if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone()).catch(() => null);
+    return res;
   })());
 });
